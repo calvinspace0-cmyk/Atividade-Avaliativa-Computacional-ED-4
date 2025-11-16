@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora — Lei dos Senos</title>
+  <style>
+    :root{
+      --bg1: #0b1020;
+      --bg2: #0f1724;
+      --card: rgba(255,255,255,0.04);
+      --accent: #40c4ff;
+      --accent-2: #7be3c7;
+      --danger: #ff6b6b;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(64,196,255,0.03), transparent 10%),
+                  linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      gap:20px;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:980px;
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:28px;
+      align-items:start;
+    }
+
+    @media (max-width: 920px){
+      .wrap{grid-template-columns:1fr; padding:0 12px}
+    }
+
+    .hero{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      padding:28px;
+      box-shadow: 0 6px 30px rgba(2,6,23,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    h1{
+      margin:0 0 8px 0;
+      font-size:20px;
+      letter-spacing:0.2px;
+      color: #dff6ff;
+    }
+    p.lead{
+      margin:0 0 18px 0;
+      color:#b7dff6;
+      opacity:0.9;
+    }
+
+    .form{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    label{
+      display:block;
+      font-size:13px;
+      margin-bottom:6px;
+      color:#d6f0ff;
+    }
+
+    .row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .col{flex:1}
+
+    input[type="number"], select{
+      width:100%;
+      padding:14px 12px;
+      border-radius:10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04);
+      color: #eaf6ff;
+      font-size:16px;
+      outline:none;
+      transition: box-shadow .15s, transform .05s;
+    }
+    input[type="number"]:focus, select:focus{
+      box-shadow: 0 6px 30px rgba(64,196,255,0.06);
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .controls{
+      display:flex;
+      gap:12px;
+    }
+    button{
+      padding:12px 16px;
+      border-radius:12px;
+      border: none;
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:#042433;
+      font-weight:600;
+      cursor:pointer;
+      font-size:15px;
+      box-shadow: 0 6px 20px rgba(11, 25, 40, 0.6);
+      transition: transform .08s, box-shadow .12s, opacity .12s;
+    }
+    button.secondary{
+      background: transparent;
+      color: #cfeffd;
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow:none;
+    }
+    button:active{transform:translateY(1px)}
+    .small{
+      font-size:12px;
+      opacity:0.85;
+    }
+
+    /* result card */
+    .result{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;
+      padding:18px;
+      border:1px solid rgba(255,255,255,0.03);
+      min-height:160px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .big{
+      font-size:42px;
+      font-weight:700;
+      letter-spacing:0.6px;
+      color:#e9fbff;
+    }
+    .muted{color:#9fcfe8; font-size:13px}
+
+    .grid-two{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width:540px){
+      .grid-two{grid-template-columns:1fr}
+      .big{font-size:34px}
+    }
+
+    .badge{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,0.03);
+      font-size:12px;
+      color:#cfeffd;
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+
+    .error{
+      color:var(--danger);
+      font-weight:700;
+      background: rgba(255,107,107,0.06);
+      padding:8px 10px;
+      border-radius:8px;
+      border:1px solid rgba(255,107,107,0.06);
+    }
+
+    footer.small-note{
+      font-size:12px;
+      opacity:0.8;
+      color:#bfeeff;
+    }
+
+    /* decorative */
+    .logo{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    .logo .dot{
+      width:40px;height:40px;border-radius:10px;
+      background: linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:inline-block;
+      box-shadow: 0 10px 30px rgba(64,196,255,0.08);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero" aria-hidden="false">
+      <div class="logo">
+        <div class="dot" aria-hidden="true"></div>
+        <div>
+          <h1>Calculadora — Lei dos Senos</h1>
+          <div class="small muted">Insira 2 ângulos e 1 lado; escolha qual lado foi medido.</div>
+        </div>
+      </div>
+
+      <p class="lead">Ferramenta responsiva e acessível para calcular o terceiro ângulo e as duas medidas restantes do triângulo usando a Lei dos Senos.</p>
+
+      <form id="calcForm" class="form" onsubmit="return false;" autocomplete="off" novalidate>
+        <div class="row">
+          <div class="col">
+            <label for="angleA">Ângulo A (°)</label>
+            <input id="angleA" type="number" step="any" min="0" max="179" placeholder="Ex: 40" required />
+          </div>
+          <div class="col">
+            <label for="angleB">Ângulo B (°)</label>
+            <input id="angleB" type="number" step="any" min="0" max="179" placeholder="Ex: 60" required />
+          </div>
+        </div>
+
+        <div>
+          <label for="givenSide">Lado conhecido</label>
+          <div class="row">
+            <select id="givenSide" aria-label="Lado conhecido">
+              <option value="a">a (oposto ao ângulo A)</option>
+              <option value="b">b (oposto ao ângulo B)</option>
+              <option value="c">c (oposto ao ângulo C)</option>
+            </select>
+            <input id="sideValue" type="number" step="any" min="0" placeholder="Comprimento do lado (ex: 10.5)" required />
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="calcBtn" type="button">Calcular</button>
+          <button id="resetBtn" class="secondary" type="button">Limpar</button>
+        </div>
+
+        <div id="errorBox" role="status" aria-live="polite" style="display:none" class="error small"></div>
+
+        <div class="small-note small" style="margin-top:8px">
+          Observação: ângulos em graus. Se o terceiro ângulo (C) ≤ 0 ou as entradas forem inválidas, a operação não será executada.
+        </div>
+      </form>
+    </div>
+
+    <aside>
+      <div class="result" id="resultCard">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="badge">Lei dos Senos</div>
+            <div class="muted" style="margin-top:8px">a / sin(A) = b / sin(B) = c / sin(C)</div>
+          </div>
+          <div style="text-align:right">
+            <div class="muted small">Precisão:</div>
+            <div class="big" id="precisionBadge">0.01</div>
+            <div class="muted small">(casas decimais)</div>
+          </div>
+        </div>
+
+        <div style="margin-top:8px" class="grid-two">
+          <div>
+            <div class="muted">Ângulo C</div>
+            <div id="angleC" class="big">—</div>
+            <div class="muted small">graus</div>
+          </div>
+
+          <div>
+            <div class="muted">Lados restantes</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+              <div class="muted small">a = <strong id="resA">—</strong></div>
+              <div class="muted small">b = <strong id="resB">—</strong></div>
+              <div class="muted small">c = <strong id="resC">—</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:auto; display:flex; gap:8px; align-items:center; justify-content:flex-end;">
+          <button id="copyBtn" class="secondary" type="button">Copiar resultados</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // util helpers
+    const $ = id => document.getElementById(id);
+    const degToRad = d => (d * Math.PI) / 180;
+    const radToDeg = r => (r * 180) / Math.PI;
+    const round = (v, places=2) => {
+      if (!isFinite(v)) return NaN;
+      const p = Math.pow(10, places);
+      return Math.round((v + Number.EPSILON) * p) / p;
+    };
+
+    const angleA = $('angleA');
+    const angleB = $('angleB');
+    const givenSide = $('givenSide');
+    const sideValue = $('sideValue');
+    const calcBtn = $('calcBtn');
+    const resetBtn = $('resetBtn');
+    const errorBox = $('errorBox');
+
+    const angleCEl = $('angleC');
+    const resA = $('resA'), resB = $('resB'), resC = $('resC');
+    const precisionBadge = $('precisionBadge');
+    const copyBtn = $('copyBtn');
+
+    function showError(msg){
+      errorBox.style.display = 'block';
+      errorBox.textContent = msg;
+    }
+    function clearError(){
+      errorBox.style.display = 'none';
+      errorBox.textContent = '';
+    }
+
+    function sanitizeNumberInput(v){
+      if (v === '' || v === null || v === undefined) return NaN;
+      const n = Number(v);
+      return isNaN(n) ? NaN : n;
+    }
+
+    calcBtn.addEventListener('click', () => {
+      clearError();
+      // read
+      const A = sanitizeNumberInput(angleA.value);
+      const B = sanitizeNumberInput(angleB.value);
+      const side = sanitizeNumberInput(sideValue.value);
+      const given = givenSide.value;
+
+      // validation
+      if (!isFinite(A) || !isFinite(B)) { showError('Informe dois ângulos válidos.'); return; }
+      if (!isFinite(side) || side <= 0) { showError('Informe um comprimento de lado válido (> 0).'); return; }
+      if (A <= 0 || B <= 0) { showError('Os ângulos devem ser maiores que 0°'); return; }
+      if (A + B >= 180) { showError('A soma de A + B deve ser menor que 180° para formar um triângulo.'); return; }
+
+      // compute C
+      const C = 180 - (A + B);
+      if (C <= 0) { showError('Terceiro ângulo inválido (≤ 0°). Verifique os valores.'); return; }
+
+      // convert to radians for Math.sin
+      const sA = Math.sin(degToRad(A));
+      const sB = Math.sin(degToRad(B));
+      const sC = Math.sin(degToRad(C));
+
+      if (sA === 0 || sB === 0 || sC === 0) { showError('Um seno resultou em zero — revise os ângulos.'); return; }
+
+      // compute sides depending on which was given
+      let a = NaN, b = NaN, c = NaN;
+      try {
+        if (given === 'a') {
+          a = side;
+          const k = a / sA;
+          b = k * sB;
+          c = k * sC;
+        } else if (given === 'b') {
+          b = side;
+          const k = b / sB;
+          a = k * sA;
+          c = k * sC;
+        } else {
+          c = side;
+          const k = c / sC;
+          a = k * sA;
+          b = k * sB;
+        }
+      } catch (err) {
+        showError('Erro ao calcular — verifique as entradas.');
+        return;
+      }
+
+      // nice formatting - choose precision based on magnitude
+      const precision = 2;
+      precisionBadge.textContent = precision.toFixed(0);
+
+      angleCEl.textContent = round(C, precision).toFixed(precision);
+      resA.textContent = isFinite(a) ? round(a, precision).toFixed(precision) : '—';
+      resB.textContent = isFinite(b) ? round(b, precision).toFixed(precision) : '—';
+      resC.textContent = isFinite(c) ? round(c, precision).toFixed(precision) : '—';
+    });
+
+    resetBtn.addEventListener('click', () => {
+      angleA.value = '';
+      angleB.value = '';
+      sideValue.value = '';
+      givenSide.value = 'a';
+      angleCEl.textContent = '—';
+      resA.textContent = '—';
+      resB.textContent = '—';
+      resC.textContent = '—';
+      precisionBadge.textContent = '0.01';
+      clearError();
+    });
+
+    copyBtn.addEventListener('click', () => {
+      const text = `Resultados — Ângulo C: ${angleCEl.textContent}°\n a = ${resA.textContent}\n b = ${resB.textContent}\n c = ${resC.textContent}`;
+      navigator.clipboard?.writeText(text).then(() => {
+        copyBtn.textContent = 'Copiado!';
+        setTimeout(()=> copyBtn.textContent = 'Copiar resultados', 1300);
+      }, ()=> {
+        copyBtn.textContent = 'Erro ao copiar';
+        setTimeout(()=> copyBtn.textContent = 'Copiar resultados', 1300);
+      });
+    });
+
+    // small UX: allow pressing Enter on inputs to calculate
+    ['angleA','angleB','sideValue'].forEach(id => {
+      $(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') calcBtn.click();
+      });
+    });
+
+    // prefill sample
+    angleA.value = 40;
+    angleB.value = 60;
+    givenSide.value = 'a';
+    sideValue.value = 10;
+    // auto-calc once
+    setTimeout(()=> calcBtn.click(), 220);
+  </script>
+</body>
+</html>
